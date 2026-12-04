@@ -1,0 +1,14 @@
+name = "ZarankiewiczStep1"
+defaultTargets = ["ZarankiewiczStep1"]
+
+[[require]]
+name = "LRATCatcher"
+git = "https://github.com/leansolving/lrat-catcher.git"
+rev = "main"
+
+[[lean_lib]]
+name = "ZarankiewiczStep1"
+
+[[lean_exe]]
+name = "z-gen"
+root = "Gen"

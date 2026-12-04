@@ -1,0 +1,16 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"url": "https://github.com/leansolving/lrat-catcher.git",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "ae17e8a3475345e87cb0f2e183cb3ce65fb263ab",
+   "name": "LRATCatcher",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "main",
+   "inherited": false,
+   "configFile": "lakefile.toml"}],
+ "name": "ZarankiewiczStep1",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}
