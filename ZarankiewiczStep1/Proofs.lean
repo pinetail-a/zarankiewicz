@@ -13,8 +13,8 @@ namespace ZarankiewiczStep1.Proofs
 
 open ZarankiewiczStep1
 
--- Upper bound: import CaDiCaL LRAT refutation into Lean 4
-lrat_reflect_cnf z4433_cnf_unsat
+-- Upper bound: import CaDiCaL LRAT refutation into Lean 4 kernel (no native_decide)
+lrat_reflect_cnf +kernel z4433_cnf_unsat
   (encodeZarankiewiczUpper 4 4 3 3 13)
   "examples/z_4_4_3_3_14.lrat"
 
@@ -28,7 +28,7 @@ def witness_4_4_3_3 (v : Nat) : Bool :=
   !(r == c && r < 3)
 
 theorem z4433_lower : ∃ f : Nat → Bool, IsZarankiewiczWitness 4 4 3 3 13 f :=
-  ⟨witness_4_4_3_3, checkZarankiewiczWitness_spec 4 4 3 3 13 witness_4_4_3_3 (by native_decide)⟩
+  ⟨witness_4_4_3_3, checkZarankiewiczWitness_spec 4 4 3 3 13 witness_4_4_3_3 (by decide)⟩
 
 /-- Exact Zarankiewicz number `Z(4, 4, 3, 3) = 13`, proved end-to-end in Lean 4. -/
 theorem Z_4_4_3_3 : zarankiewiczNumber 4 4 3 3 13 :=

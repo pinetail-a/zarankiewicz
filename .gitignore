@@ -1,2 +1,4 @@
 /.lake/
 /examples/cadical.log
+__pycache__/
+*.pyc

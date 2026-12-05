@@ -1,0 +1,14 @@
+constant: book-ramsey-1-1
+bound: upper
+value: 6
+kind: lean
+lean:
+  module: LeapsInBounds.Proofs.BookRamseySAT.Bridge
+  theorem: LeapsInBounds.Proofs.BookRamseySAT.book_ramsey_1_1_upper
+submitted_by: pinetail-a
+date: 2026-12-04
+notes: >-
+  Verified in the Lean 4 kernel (no native_decide) via a dependency-free bitmask
+  RUP certificate checker (KernelRUP) and verified prefix lex-leader symmetry
+  breaking (plen=1) from a CaDiCaL --stabilizeonly LRAT refutation, built
+  with Antigravity.

@@ -1,2 +1,5 @@
 import ZarankiewiczStep1.Basic
 import ZarankiewiczStep1.Proofs
+import ZarankiewiczStep1.KernelRUP
+import ZarankiewiczStep1.BookRamseySAT
+import ZarankiewiczStep1.BookRamseyProofs
