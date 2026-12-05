@@ -1,63 +1,69 @@
-# Lean 4 × SAT (Kernel RUP / LRAT) Combinatorics Pipeline (`Leaps in Bounds` 対応版)
+# Zarankiewicz Numbers (`K_{3,3}`, `K_{4,4}`) — Frontier Search & Pure-Kernel Lean 4 Verification
 
-外部 SAT ソルバー（CaDiCaL）の UNSAT 証明書と **対称性破壊（Prefix Lex-Leader）** を組み合わせ、**[Leaps in Bounds](https://leapsinbounds.org)** の厳格な検証基準（**`native_decide` 禁止・外部ライブラリ依存なし・標準3公理のみ・500 KB 以内・カーネル再検証パス**）に完全準拠した Lean 4 エンドツーエンド形式証明パイプラインです。
+極値組合せ論の未解決問題 **Zarankiewicz 数 $Z(m, n, s, t)$**（$K_{s,t}$-free な $m \times n$ 0-1 行列の最大 `1` 個数）に対する、**高速ビット並列探索（C++）＋ 独立全数検証 ＋ Lean 4 純粋カーネル形式証明（`native_decide` 不使用・標準 3 公理のみ）** パイプラインです。
 
----
-
-## 特徴（Leaps in Bounds 準拠設計）
-
-1. **`native_decide` ゼロ（純粋カーネル検証）**
-   - すべての定理が `[propext, Classical.choice, Quot.sound]` の3標準公理のみに依存し、`Leaps in Bounds` の `scripts/check_lean.lean`（`Kernel.Environment.replay` + 公理監査）をそのまま通過します。
-2. **外部依存ゼロの高速 Bitmask RUP チェッカー (`ZarankiewiczStep1/KernelRUP.lean`)**
-   - Lean 4 コア（`Init`）のみで実装されているため、`daniel-munro/leaps-in-bounds` の `formal/LeapsInBounds/Proofs/` にそのままコピーしてビルドできます。
-   - 節を GMP 多倍長整数のビットマスク対 `(pos, neg : Nat)` として表現し、圧縮二分トライ（`ClauseTrie`）＋ UNSAT コア抽出フィルタ（`usedMask`）＋ 64ステップ分割＋スパイン強制評価（`forceTrie`）により、デフォルトの `maxRecDepth` のままカーネル内で高速検証します。
-3. **形式検証済み Prefix Lex-Leader 対称性破壊 (`ZarankiewiczStep1/BookRamseySAT.lean`)**
-   - 隣接頂点互換 `swapAdj i` に対する上部の帯領域 `plen × N` の二進ポテンシャル最大化により、任意の極値反例グラフが `IsLexLeader N plen` を満たす同型グラフへ変換可能であることを Lean 4 で形式証明。
-   - 補助変数ゼロで対称性破壊節を生成し、例えば $R(B_2, B_3) \le 11$ の CaDiCaL (`--stabilizeonly`) 証明ステップ数を数千ステップから **320 ステップ（UNSAT コア 632 節、証明サイズ約 20 KB）** まで圧縮しています。
+- **Leaps in Bounds PR**: [daniel-munro/leaps-in-bounds#254](https://github.com/daniel-munro/leaps-in-bounds/pull/254)（新ファミリー `zarankiewicz-k33` / `zarankiewicz-k44` ＋ 検証済み witness 7 件）
 
 ---
 
-## 検証済みターゲット一覧
+## 主な成果
 
-### 1. Book Ramsey Numbers（`Leaps in Bounds` 公式ファミリー `book-ramsey`・現在サイト上で Unverified の上界 4 件）
-`leaps-in-bounds-export/` に、`daniel-munro/leaps-in-bounds` へそのまま PR 提出できるモジュール一式と YAML 証明書を出力します：
+### 1. オープンフロンティアでの下界構成・Lean 4 形式検証（全 12 定理）
 
-| Constant ID | 定理 | 状態（Leaps in Bounds） | 対称性破壊 `plen` | UNSAT コア / 全節数 | RUP ステップ数 |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-| `book-ramsey-1-1` | $R(B_1, B_1) \le 6$ | Unverified → **Verified Ready** | 1 | 18 / 124 | 7 |
-| `book-ramsey-1-2` | $R(B_1, B_2) \le 7$ | Unverified → **Verified Ready** | 2 | 34 / 328 | 10 |
-| `book-ramsey-2-2` | $R(B_2, B_2) \le 10$ | Unverified → **Verified Ready** | 3 | 94 / 2,566 | 39 |
-| `book-ramsey-2-3` | $R(B_2, B_3) \le 11$ | Unverified → **Verified Ready** | 4 | 632 / 6,701 | 320 |
+すべての witness 行列は `scripts/z_search.cpp` で探索し、独立した Python 全数検査スクリプト（`scripts/verify_z_witness.py`）で検証した上で、[`ZarankiewiczStep1/ZarankiewiczFrontierProofs.lean`](ZarankiewiczStep1/ZarankiewiczFrontierProofs.lean) にて **`native_decide` なし（`rfl` のみ）・標準 3 公理 `[propext, Classical.choice, Quot.sound]` のみ**で形式証明しています。
 
-### 2. Zarankiewicz Numbers（Step 1 ベースライン・カーネル検証化済み）
-- `ZarankiewiczStep1/Basic.lean`, `ZarankiewiczStep1/Proofs.lean`:
-  - $Z(4, 4, 3, 3) = 13$ の上界（`lrat_reflect_cnf +kernel`）および下界（`decide`）を、`native_decide` なしの標準3公理のみで証明済み。
+#### A. $K_{3,3}$ フロンティア（対角線既知厳密値は $24 \times 24 = 240$ まで）
+| $(m, n)$ | 検証済み下界 (LB) | 理論上界 (UB) | 構成手法 | Witness |
+| :---: | :---: | :---: | :--- | :--- |
+| $24 \times 24$ | **240**（既知厳密値） | 240 | 巡回行列（Davies 2026） | `examples/zarankiewicz_witnesses/z_24_24_3_3_cyc.txt` |
+| $24 \times 25$ | **243** | 250 (削除法) | $24 \times 24$ 巡回 + 貪欲列拡張 | `examples/zarankiewicz_witnesses/z_24_25_3_3.txt` |
+| $25 \times 25$ | **248** | 260 (削除法) / 283 (Roman) | $24 \times 25$ + 貪欲行拡張 | `examples/zarankiewicz_witnesses/z_25_25_3_3.txt` |
+| $25 \times 26$ | **250** | 291 (Roman) | $26 \times 26$ 巡回から 1 行削除 | `examples/zarankiewicz_witnesses/z_25_26_3_3.txt` |
+| $26 \times 26$ | **260** | 302 (Roman) | 10-正則巡回行列 | `examples/zarankiewicz_witnesses/z_26_26_3_3_cyc.txt` |
+
+#### B. $K_{4,4}$ フロンティア（OEIS `A006616` は $13 \times 13 = 117$ までで終了）
+| $(m, n)$ | 検証済み下界 (LB) | 理論上界 (UB) | 構成手法 | Witness |
+| :---: | :---: | :---: | :--- | :--- |
+| $13 \times 13$ | **117**（厳密値再現） | 117 | ビット並列 SA（0.26s） | `examples/zarankiewicz_witnesses/z_13_13_4_4.txt` |
+| $13 \times 14$ | **122** | 126 (削除法) | ビット並列 SA | `examples/zarankiewicz_witnesses/z_13_14_4_4.txt` |
+| $14 \times 14$ | **129** | 135 (削除法) / 140 (Roman) | ビット並列 SA | `examples/zarankiewicz_witnesses/z_14_14_4_4.txt` |
+| $14 \times 15$ | **135** | 148 (Roman) | シード付き SA | `examples/zarankiewicz_witnesses/z_14_15_4_4.txt` |
+| $15 \times 15$ | **143** | 157 (Roman) | ビット並列 SA | `examples/zarankiewicz_witnesses/z_15_15_4_4.txt` |
+| $15 \times 16$ | **150** | 166 (Roman) | $16 \times 16$ 巡回から 1 行削除 | `examples/zarankiewicz_witnesses/z_15_16_4_4.txt` |
+| $16 \times 16$ | **160** | 177 (Roman) | 10-正則巡回行列 | `examples/zarankiewicz_witnesses/z_16_16_4_4_cyc.txt` |
+
+### 2. Lean 4 基盤定理（すべて外部依存ゼロ・標準 3 公理のみ）
+
+- **[`ZarankiewiczStep1/ZarankiewiczDoubleLex.lean`](ZarankiewiczStep1/ZarankiewiczDoubleLex.lean)**:
+  - Double-Lex 対称性破壊 WLOG 定理（`exists_doubleLex_preserving`）：任意の $K_{s,t}$-free 行列は、行・列ともに辞書順非増加に整列された $K_{s,t}$-free 行列に変換可能。
+- **[`ZarankiewiczStep1/ZarankiewiczWitness.lean`](ZarankiewiczStep1/ZarankiewiczWitness.lean)**:
+  - Brian Kernighan の `x &&& (x - 1)` による高速ビットマスクチェッカー（`checkK3Witness` / `checkK4Witness`）とその健全性定理。
+  - 行削除・列削除によるダブルカウンティング上界定理（`upperBound_row_deletion` / `upperBound_col_deletion`）。
+- **[`ZarankiewiczStep1/ZarankiewiczRoman.lean`](ZarankiewiczStep1/ZarankiewiczRoman.lean)**:
+  - Roman (1975) の凸性上界定理（`upperBound_roman`）の完全形式化、およびオープンセル（$25 \times 25 \le 283$, $26 \times 26 \le 302$, $14 \times 14 \le 140$, $15 \times 15 \le 157$, $16 \times 16 \le 177$）の上界証明。
+- **[`ZarankiewiczStep1/KernelRUP.lean`](ZarankiewiczStep1/KernelRUP.lean) / [`BookRamseySAT.lean`](ZarankiewiczStep1/BookRamseySAT.lean) / [`BookRamseyProofs.lean`](ZarankiewiczStep1/BookRamseyProofs.lean)**:
+  - 外部依存なしの純粋カーネル Bitmask RUP チェッカーおよび Book Ramsey 対称性破壊上界証明（$R(B_1,B_1)\le 6, R(B_1,B_2)\le 7, R(B_2,B_2)\le 10, R(B_2,B_3)\le 11$）。
+- **[`ZarankiewiczStep1/Basic.lean`](ZarankiewiczStep1/Basic.lean) / [`Proofs.lean`](ZarankiewiczStep1/Proofs.lean)**:
+  - Step 1 ベースライン：$Z(4, 4, 3, 3) = 13$ の純粋カーネル証明。
 
 ---
 
-## 使い方
+## 再現方法
 
-### Book Ramsey パイプライン（CNF生成 → CaDiCaL → Lean カーネル検証 → Leaps in Bounds パッケージ出力）
 ```bash
-bash scripts/run_leaps_in_bounds.sh
-```
+# 1. Lean 4 全モジュールのビルド＆公理チェック
+lake build
 
-### Zarankiewicz Step 1 パイプライン
-```bash
-bash scripts/run_step1.sh
-```
+# 2. LP / 削除法上界の一覧表示
+python3 scripts/zarankiewicz_lp.py
 
-### `daniel-munro/leaps-in-bounds` クローンでのローカル検証手順
-```bash
-cp -r leaps-in-bounds-export/formal/LeapsInBounds/Proofs/BookRamseySAT /path/to/leaps-in-bounds/formal/LeapsInBounds/Proofs/
-cp leaps-in-bounds-export/certificates/book-ramsey/*.yml /path/to/leaps-in-bounds/certificates/book-ramsey/
+# 3. C++ ビット並列探索エンジンのコンパイル＆実行例
+g++ -O3 -march=native -std=c++20 scripts/z_search.cpp -o scripts/z_search
+./scripts/z_search 14 14 4 4 128 30 42 examples/zarankiewicz_witnesses/z_14_14_4_4.txt sa
 
-cd /path/to/leaps-in-bounds
-python scripts/check_certificates.py --allow-pending \
-  --new certificates/book-ramsey/book-ramsey-1-1-upper-6.yml \
-  --new certificates/book-ramsey/book-ramsey-1-2-upper-7.yml \
-  --new certificates/book-ramsey/book-ramsey-2-2-upper-10.yml \
-  --new certificates/book-ramsey/book-ramsey-2-3-upper-11.yml
-python scripts/verify_certificates.py --dry-run -v \
-  book-ramsey-1-1-upper-6 book-ramsey-1-2-upper-7 book-ramsey-2-2-upper-10 book-ramsey-2-3-upper-11
+# 4. 独立 Python 全数検査ベリファイア
+python3 scripts/verify_z_witness.py examples/zarankiewicz_witnesses/z_26_26_3_3_cyc.txt 26 26 3 3
+
+# 5. Witness から Lean 4 証明ファイルを再生成
+python3 scripts/export_lean_witnesses.py
 ```
