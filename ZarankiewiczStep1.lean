@@ -3,3 +3,7 @@ import ZarankiewiczStep1.Proofs
 import ZarankiewiczStep1.KernelRUP
 import ZarankiewiczStep1.BookRamseySAT
 import ZarankiewiczStep1.BookRamseyProofs
+import ZarankiewiczStep1.ZarankiewiczDoubleLex
+import ZarankiewiczStep1.ZarankiewiczWitness
+import ZarankiewiczStep1.ZarankiewiczRoman
+import ZarankiewiczStep1.ZarankiewiczFrontierProofs

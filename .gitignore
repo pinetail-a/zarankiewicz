@@ -2,3 +2,4 @@
 /examples/cadical.log
 __pycache__/
 *.pyc
+/scripts/z_search
