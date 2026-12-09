@@ -97,7 +97,27 @@ Jason Davies 氏の研究リポジトリ（`jasondavies/zarankiewicz-numbers` co
 
 ---
 
-## 5. 再現・独立検証コマンド
+## 5. Z3 Exact-SAT LNS による多行・多列一括厳密再構築実験
+
+1 セル反転の局所最適を超えるため、Z3 5.1.0 の有限領域 SAT バックエンド（`QF_FD`）を用いた Exact-SAT Large Neighborhood Search（[`scripts/z_sat_lns.py`](scripts/z_sat_lns.py)）を構築しました。固定行の包含極大共通部分マスクを前計算した上で、$k \in \{2, 3, 4\}$ 行（および転置により $k$ 列）を同時に自由変数として厳密 SAT 再構築し、等重みでのハミング距離多様化ジャンプと $+1$ 探索を 8 並列ワーカーで反復しました。
+
+| パラメータ | シード（重み） | $k$ / 時間 | 探索統計（8ワーカー合計） | 結果（`best_LB`） |
+| :---: | :--- | :---: | :--- | :---: |
+| $K_{4,4}\; 14\times 14$ | `z_14_14_4_4.txt` (129) | `2,3,4` / 60s | `iters=365, +1_sat=16, div_sat=312, unsat=286, unk=63` | 129（更新なし） |
+| $K_{4,4}\; 15\times 15$ | `z_15_15_4_4_sym_145.txt` (145) | `2,3,4` / 45s | `iters=283, +1_sat=10, div_sat=250, unsat=237, unk=36` | 145（更新なし） |
+| $K_{4,4}\; 16\times 16$ | `z_16_16_4_4_sym_160.txt` (160) | `2,3,4` / 45s | `iters=277, +1_sat=8, div_sat=237, unsat=234, unk=35` | 160（更新なし） |
+| $K_{4,4}\; 17\times 17$ | `z_17_17_4_4_sym_176.txt` (176) | `2,3,4` / 65s | `iters=259, +1_sat=7, div_sat=197, unsat=181, unk=71` | 176（更新なし） |
+| $K_{4,4}\; 18\times 18$ | `z_18_18_4_4_sym_193.txt` (193) | `2,3,4` / 60s | `iters=183, +1_sat=1, div_sat=119, unsat=112, unk=70` | 193（更新なし） |
+| $K_{3,3}\; 25\times 25$ | `z_25_25_3_3_sym_250.txt` (250) | `2,3` / 45s | `iters=223, +1_sat=7, div_sat=193, unsat=163, unk=53` | 250（更新なし） |
+| $K_{3,3}\; 25\times 25$ | `z_25_25_3_3_z5x5.txt` (250) | `2,3` / 40s | `iters=205, +1_sat=5, div_sat=175, unsat=161, unk=39` | 250（更新なし） |
+| $K_{3,3}\; 26\times 26$ | `z_26_26_3_3_sym_268.txt` (268) | `2,3` / 45s | `iters=217, +1_sat=7, div_sat=186, unsat=161, unk=49` | 268（更新なし） |
+
+（※ `+1_sat` は停滞時に 1 点緩和した後の回復分を含む）
+**知見**: 183〜365 回の $k$ 行/列一括 SAT 再構築および数百回の等重み多様化ジャンプをもってしても、対角線対称探索・構成で得た現在値を超える構成は得られませんでした。これは、今回見つけた対称下界（$25\times 25 \ge 250$, $26\times 26 \ge 268$, $K_{4,4}\; 15\times 15 \ge 145$, $17\times 17 \ge 176$, $18\times 18 \ge 193$）が 2〜4 行/列近傍でも極めて堅牢な局所最適（あるいは大域最適に非常に近い水準）に位置していることを示しています。
+
+---
+
+## 6. 再現・独立検証コマンド
 
 ```powershell
 # Witness の独立全数検査（K_{s,t}-free かつ A = A^T）
@@ -118,4 +138,7 @@ python scripts/analyze_z25_ub.py
 # 非対称緩和探索（対称シードからの一般空間 10-スレッド探索）
 g++ -O3 -std=c++20 -pthread scripts/z_asym_search.cpp -o scripts/z_asym_search.exe
 .\scripts\z_asym_search.exe asym_sa 17 4 4 25 10 7008 out.txt examples/zarankiewicz_witnesses/z_17_17_4_4_sym_176.txt
+
+# Z3 Exact-SAT LNS（k=2,3,4 行/列一括 SAT 再構築＋多様化ウォーク）
+python scripts/z_sat_lns.py 17 4 4 65 8 out.txt examples/zarankiewicz_witnesses/z_17_17_4_4_sym_176.txt 2,3,4
 ```
