@@ -14,6 +14,7 @@
 Jason Davies 氏のリポジトリ（`jasondavies/zarankiewicz-numbers` commit `021ba59`）を参考に、対角線対称性（$A = A^T$）を軸に構造解析・対称探索・独立計算機証明を実施しました。
 
 - **既知極値行列の対称化可能性（$n = 17 \dots 24$）**: [`scripts/sym_construct.py`](scripts/sym_construct.py)（Z3）により、Davies 氏の極値正方形 witness（`z17-k33/witness-138-six.txt` および $n=18 \dots 24$）はすべて行・列置換で対角線対称化可能（$z_{\mathrm{sym}}(n;3,3) = z(n,n;3,3)$）であることを確認しました（`z17-k33/witness-138.txt` は非対称化可能）。
+- **対称シードからの非対称緩和検証**: [`scripts/z_asym_search.cpp`](scripts/z_asym_search.cpp) により上記すべての対称下界シード（$K_{3,3}$ $n=25..30$ および $K_{4,4}$ $n=14..18$）から対称制約を外した 10 スレッド緩和探索（各 25〜55 秒）を実施しましたが、いずれも対称解を超える重みは見つからず（$K_{4,4}\; 14\times 14$ の 130 および $17\times 17$ の 177 で残余違反 $E=2$ が最小）、対称最適解の剛直さを確認しました。
 - **独立計算機証明による新上界 $z(24,25;3,3) \le 249$**: 外部ライブラリ・nauty 一切不使用の純粋 C++20 プログラム [`scripts/prove_z24x25_ub.cpp`](scripts/prove_z24x25_ub.cpp) により、$z(24,24;3,3) = 240$ を前提として $z(24,25;3,3) \le 249$ を約 2.7 秒で全数証明しました（11 点上の 23 ブロック族で `min_load >= 9` が 0 件）。これにより [`scripts/analyze_z25_ub.py`](scripts/analyze_z25_ub.py) の削除連鎖から **$n=25 \dots 30$ の新上界**が確定しました。
 
 #### A. $K_{3,3}$ 対角線新記録（Python 独立全数検証 `--symmetric` ＋ C++20 計算機証明）
