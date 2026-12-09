@@ -34,11 +34,34 @@ def verify_matrix_file(path: str, m: int, n: int, s: int, t: int):
     return ones
 
 
+def is_symmetric_file(path: str) -> bool:
+    rows = []
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                rows.append(line)
+    n = len(rows)
+    if any(len(r) != n for r in rows):
+        return False
+    return all(rows[i][j] == rows[j][i] for i in range(n) for j in range(i + 1, n))
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 6:
-        print("usage: verify_z_witness.py <matrix.txt> <m> <n> <s> <t>", file=sys.stderr)
+    args = sys.argv[1:]
+    check_sym = False
+    if "--symmetric" in args:
+        check_sym = True
+        args = [a for a in args if a != "--symmetric"]
+    if len(args) != 5:
+        print("usage: verify_z_witness.py [--symmetric] <matrix.txt> <m> <n> <s> <t>", file=sys.stderr)
         sys.exit(1)
-    path = sys.argv[1]
-    m, n, s, t = map(int, sys.argv[2:6])
+    path = args[0]
+    m, n, s, t = map(int, args[1:5])
     ones = verify_matrix_file(path, m, n, s, t)
-    print(f"VERIFIED: {path} is a valid {m}x{n} K_{{{s},{t}}}-free matrix with {ones} ones.")
+    if check_sym:
+        if m != n or not is_symmetric_file(path):
+            raise ValueError(f"{path} is NOT diagonally symmetric (A != A^T)")
+        print(f"VERIFIED: {path} is a valid SYMMETRIC {m}x{n} K_{{{s},{t}}}-free matrix with {ones} ones.")
+    else:
+        print(f"VERIFIED: {path} is a valid {m}x{n} K_{{{s},{t}}}-free matrix with {ones} ones.")

@@ -3,3 +3,4 @@
 __pycache__/
 *.pyc
 /scripts/z_search
+*.exe
